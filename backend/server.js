@@ -43,5 +43,12 @@ const startServer = async () => {
         process.exit(1);
     }
 };
+app.use(cors({
+    origin: [
+        "vellora-ecommerce-admin-panel.netlify.app",
+        "vellora-ecommerce-admin-panel.netlify.app"
+    ],
+    credentials: true
+}));
 
 startServer();  
