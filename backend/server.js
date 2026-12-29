@@ -16,7 +16,15 @@ const port = process.env.PORT || 5000;
 
 // Middleware
 app.use(express.json());
-app.use(cors());
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+app.use(cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : true,
+    credentials: true,
+}));
 
 // DB connection - FIXED: Make it async and handle errors
 const startServer = async () => {
@@ -43,12 +51,4 @@ const startServer = async () => {
         process.exit(1);
     }
 };
-app.use(cors({
-    origin: [
-        "vellora-ecommerce-admin-panel.netlify.app",
-        "vellora-ecommerce-admin-panel.netlify.app"
-    ],
-    credentials: true
-}));
-
-startServer();  
+startServer();

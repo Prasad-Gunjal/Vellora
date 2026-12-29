@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-const backend_Url = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+const backend_Url = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').trim().replace(/\/+$/, '');
 
 const Verify = () => {
     const [searchParams] = useSearchParams();

@@ -18,7 +18,7 @@ const Login = () => {
   });
   const [currentState, setCurrentState] = useState("Login");
   const [submitting, setSubmitting] = useState(false);
-  const backend_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+  const backend_URL = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").trim().replace(/\/+$/, "");
 
   const handleAddressChange = (e) => {
     const { name: field, value } = e.target;

@@ -14,7 +14,7 @@ const ShopContextProvider = ({children}) => {
     
     const currency='₹';
     const delivery_fee=400;
-    const backend_Url = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const backend_Url = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').trim().replace(/\/+$/, '');
 
 
     

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { assets } from '../assets/admin_assets/assets';
-
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+import { backendUrl } from '../App';
 
 const Login = ({ setToken }) => {
   const [email, setEmail] = useState('');
@@ -13,6 +12,10 @@ const Login = ({ setToken }) => {
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
+    if (!backendUrl) {
+      toast.error('VITE_BACKEND_URL is not configured. Set it in Netlify Environment Variables and redeploy.');
+      return;
+    }
     setLoading(true);
     try {
       const response = await axios.post(backendUrl + '/api/user/admin', {
