@@ -74,6 +74,52 @@ a.active hr{
 }
 
 @media print {
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    body.has-invoice-open {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    body.has-invoice-open > *:not(#invoice-print-portal) {
+        display: none !important;
+    }
+
+    #invoice-print-portal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    #invoice-print-portal .invoice-modal-shell {
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    #invoice-print-portal .invoice-scroll-area {
+        overflow: visible !important;
+        max-height: none !important;
+        padding: 0 !important;
+    }
+
     .no-print {
         display: none !important;
     }

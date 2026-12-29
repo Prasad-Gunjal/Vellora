@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Title from '../components/Title';
+import OrderInvoice from '../components/OrderInvoice';
 import { ShopContext } from '../context/ShopContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -352,7 +353,7 @@ const Orders = () => {
                   onClick={() => setSelectedInvoice(highlightedOrder)}
                   className="px-5 py-2.5 rounded-lg border border-gray-900 text-gray-900 bg-white text-xs font-semibold uppercase tracking-wide hover:bg-gray-100 transition-colors cursor-pointer"
                 >
-                  View Receipt
+                  View / Print Invoice
                 </button>
               )}
               <button
@@ -868,137 +869,14 @@ const Orders = () => {
         </div>
       )}
 
-      {/* Invoice / Receipt Modal */}
+      {/* Invoice / Receipt Modal (isolated portal so only this order prints) */}
       {selectedInvoice && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
-          onClick={() => setSelectedInvoice(null)}
-        >
-          <div
-            className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[90vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between no-print">
-              <div>
-                <h3 className="text-base font-bold text-gray-900">Order Receipt</h3>
-                <p className="text-xs text-gray-500 font-mono">
-                  #{selectedInvoice._id}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedInvoice(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 cursor-pointer"
-              >
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-5 text-sm">
-              <div className="flex items-start justify-between border-b border-gray-200 pb-4">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-gray-400">
-                    Billed & Shipped To
-                  </p>
-                  <p className="font-semibold text-gray-900 mt-1">
-                    {selectedInvoice.address?.firstName}{' '}
-                    {selectedInvoice.address?.lastName}
-                  </p>
-                  <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">
-                    {selectedInvoice.address?.street}, {selectedInvoice.address?.city},{' '}
-                    {selectedInvoice.address?.state} - {selectedInvoice.address?.zipcode}
-                    <br />
-                    {selectedInvoice.address?.country}
-                    {selectedInvoice.address?.phone
-                      ? ` · ${selectedInvoice.address.phone}`
-                      : ''}
-                  </p>
-                </div>
-                <div className="text-right text-xs">
-                  <p className="text-gray-400 uppercase tracking-wider">Date</p>
-                  <p className="font-semibold text-gray-900 mt-1">
-                    {formatDate(selectedInvoice.date)}
-                  </p>
-                  <p className="text-gray-500 mt-1">
-                    {selectedInvoice.payment ? 'Paid' : 'Pay on Delivery'}
-                  </p>
-                </div>
-              </div>
-
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-gray-200 text-gray-500 text-left">
-                    <th className="py-2 font-semibold">Item</th>
-                    <th className="py-2 font-semibold text-center">Size</th>
-                    <th className="py-2 font-semibold text-center">Qty</th>
-                    <th className="py-2 font-semibold text-right">Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {(selectedInvoice.items || []).map((item, i) => (
-                    <tr key={i}>
-                      <td className="py-2.5 text-gray-900 font-medium pr-2">
-                        {item.name}
-                      </td>
-                      <td className="py-2.5 text-center text-gray-600">
-                        {item.size}
-                      </td>
-                      <td className="py-2.5 text-center text-gray-600">
-                        {item.quantity}
-                      </td>
-                      <td className="py-2.5 text-right font-semibold text-gray-900">
-                        {currency}
-                        {item.price * item.quantity}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="border-t border-gray-200 pt-4 space-y-1.5 text-xs">
-                <div className="flex justify-between text-gray-600">
-                  <span>Payment Method</span>
-                  <span className="font-medium text-gray-900">
-                    {selectedInvoice.paymentMethod}
-                  </span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Order Status</span>
-                  <span className="font-medium text-gray-900">
-                    {getStatusBadge(selectedInvoice.status).label}
-                  </span>
-                </div>
-                <div className="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
-                  <span>Total Paid / Payable</span>
-                  <span>
-                    {currency}
-                    {selectedInvoice.amount}.00
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-3 no-print">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 hover:bg-gray-100 cursor-pointer"
-              >
-                Print Invoice
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedInvoice(null)}
-                className="px-5 py-2 rounded-lg bg-black text-white text-xs font-semibold hover:bg-gray-800 cursor-pointer"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
+        <OrderInvoice
+          order={selectedInvoice}
+          currency={currency}
+          statusLabel={getStatusBadge(selectedInvoice.status).label}
+          onClose={() => setSelectedInvoice(null)}
+        />
       )}
     </div>
   );
